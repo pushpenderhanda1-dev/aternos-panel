@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Aternos Web Console</title>
+  <style>
+    body { background:#0b0f14; color:#e6eef6; font-family: monospace; padding:24px; }
+    #console { width:100%; height:320px; background:#071018; padding:12px; overflow:auto; border-radius:8px; }
+    input { width:80%; padding:8px; margin-right:8px; }
+    button { padding:8px; }
+    .line { margin:6px 0; }
+  </style>
+</head>
+<body>
+  <h2>Aternos Console</h2>
+  <div id="console"></div>
+  <div style="margin-top:10px;">
+    <input id="cmd" placeholder="Enter command e.g. !start or !status">
+    <input id="token" placeholder="Admin token (for start/stop)" style="width:18%">
+    <button onclick="sendCmd()">Send</button>
+  </div>
+
+  <script>
+    const out = document.getElementById('console');
+    function log(text) {
+      const el = document.createElement('div'); 
+      el.className='line'; 
+      el.textContent = text; 
+      out.appendChild(el); 
+      out.scrollTop = out.scrollHeight;
+    }
+
+    async function sendCmd(){
+      const cmd = document.getElementById('cmd').value.trim();
+      const token = document.getElementById('token').value.trim();
+      if(!cmd) return;
+      log("> " + cmd);
+      try {
+        const res = await fetch('/command', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({cmd: cmd, token: token})
+        });
+        const data = await res.json();
+        if(data.status) log("Status: " + data.status + " | Address: " + data.address);
+        else log(data.msg);
+      } catch(e){
+        log("Error sending command: " + e);
+      }
+    }
+  </script>
+</body>
+</html>
